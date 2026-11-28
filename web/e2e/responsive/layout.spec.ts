@@ -1,4 +1,4 @@
-import { Browser, expect, Page, test, TestInfo } from '@playwright/test';
+import { Browser, expect, Locator, Page, test, TestInfo } from '@playwright/test';
 import { Check, patternOf, Raw } from './checks';
 import { pick, Theme, VIEWPORTS } from './matrix';
 import { contextOptions, openState, rawFindings } from './open-state';
@@ -809,6 +809,25 @@ test('/admin/songs bulk-question: the selection bar takes at most 30% of the win
     none(raw, 'overlap');
   });
 });
+
+// on a page under 15rem the two-line rows left the title 0 px and broke the number one digit per line and MP3 one letter per line; the
+// audit saw nothing (found by the CI fonts, which are wider than Apple's: v1.7.0 release run)
+for (const viewport of ['phone-390x844-zoom200', 'phone-320x568']) {
+  test(`/admin/songs many: a row shows its number and its badges on one line each, and room for its title at ${viewport}`, async ({ browser }, info) => {
+    await layout(browser, info, '/admin/songs:many', viewport, async (_raw, page) => {
+      const row = page.locator('tbody tr').first();
+      const lineOf = (el: Locator) => el.evaluate((e) => parseFloat(getComputedStyle(e).lineHeight));
+      const number = row.locator('td.number');
+      expect((await number.boundingBox())!.height, 'the number on one line').toBeLessThanOrEqual((await lineOf(number)) + 1);
+      const rem = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+      expect((await row.locator('td.title').boundingBox())!.width, 'the width of the title').toBeGreaterThanOrEqual(3 * rem);
+      const mp3 = (await row.locator('.badge.mp3').boundingBox())!;
+      expect(mp3.width, 'MP3 on one line (wider than high)').toBeGreaterThan(mp3.height);
+      const wider = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      expect(wider, 'the page is not wider than the window').toBeLessThanOrEqual(0);
+    });
+  });
+}
 
 test('/admin/songs selected: the selection bar covers no row that cannot be scrolled out from under it at desktop-1280x800', async ({ browser }, info) => {
   none(await layout(browser, info, '/admin/songs:selected', 'desktop-1280x800', (r) => r), 'overlap');

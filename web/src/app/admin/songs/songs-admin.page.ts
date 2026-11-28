@@ -133,7 +133,7 @@ const MAX_SELECTED = 1000;
     <!-- drawn when the first page is there: its header and rows come together, so its columns never change under the eye (an empty table
          drew its header at other widths, then moved it when the rows came: kantahe-du1.17) -->
     @if (tableShown()) {
-    <table role="table">
+    <table role="table" [class.choosing]="selectedCount() > 0">
       <thead role="rowgroup">
         <tr role="row">
           <th scope="col" role="columnheader" class="pick">
@@ -300,6 +300,11 @@ const MAX_SELECTED = 1000;
     .pick {
       width: 1%;
     }
+    /* WCAG 2.4.11: a box or button of a row that gets the focus (or is scrolled to) stops clear of the bar of the chosen songs, which is at most
+       30% of the window high; the tab bar of a phone is in the page's own scroll padding (styles.css) */
+    table.choosing td :is(input, button) {
+      scroll-margin-bottom: calc(30vh + 1rem);
+    }
     /* the bar of the chosen songs sticks to the bottom of the window (above the tab bar of a phone) while the list scrolls, and rests in the
        flow after the list at its end, so it never hides a row for good (kantahe-qzr.3) */
     .selection {
@@ -403,6 +408,10 @@ const MAX_SELECTED = 1000;
     /* on a phone each song is a block: number and title, artist, format, then the buttons; the header row stays for screen readers */
     /* the width of the page's own box, in rem: with a larger text size a table that needs 44rem no longer fits, and the blocks come sooner */
     @container (max-width: 44rem) {
+      /* and clear of the search field, which sticks to the top here */
+      td :is(input, button) {
+        scroll-margin-top: 6rem;
+      }
       .search-bar {
         position: sticky;
         top: 0;
@@ -523,6 +532,44 @@ const MAX_SELECTED = 1000;
       td.number {
         color: var(--muted);
         font-variant-numeric: tabular-nums;
+        /* a number is never broken between its digits */
+        overflow-wrap: normal;
+        white-space: nowrap;
+      }
+    }
+    /* a page under 15rem (a phone with the text at 200%): the two lines left no room for the title and broke the number
+       one digit per line; number, title, artist and badges go on lines of their own, the box on the left and More on the right */
+    @container (max-width: 15rem) {
+      /* the badges' line starts under the box: beside the box and the More button (each 88 px with the text at 200%) they did not fit */
+      tbody tr {
+        grid-template-columns: 2.75rem auto minmax(0, 1fr) auto;
+        grid-template-areas:
+          'pick number number actions'
+          'pick title title actions'
+          'pick artist artist actions'
+          'fmt fmt timing vocals';
+      }
+      td.fmt,
+      td.timing {
+        justify-self: start;
+      }
+      /* the box centred beside the three lines, not pushed down onto the badges */
+      td.pick {
+        margin-top: 0;
+      }
+      /* a badge is never broken between its letters */
+      td.fmt,
+      td.timing,
+      td.vocals {
+        overflow-wrap: normal;
+        white-space: nowrap;
+      }
+      td.title,
+      td.artist {
+        white-space: normal;
+      }
+      td.actions:not(.one-line) {
+        grid-row: 5;
       }
     }
     /* above the tab bar of a phone (z-index 20): the dialog is modal */

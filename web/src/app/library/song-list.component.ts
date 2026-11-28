@@ -139,6 +139,10 @@ import { ActionMenuComponent, MenuItem } from '../shared/action-menu.component';
         min-width: 3rem;
         font-size: 0.875rem;
       }
+      /* In queue fits the 48 px column in the common phone fonts (Roboto, San Francisco) */
+      .num .queued {
+        font-size: 0.6875rem;
+      }
     }
     .info {
       flex: 1;
@@ -164,8 +168,12 @@ import { ActionMenuComponent, MenuItem } from '../shared/action-menu.component';
       overflow: hidden;
       overflow-wrap: anywhere;
     }
+    /* the label takes no width: it may run into the gap after the column (in Verdana-wide fonts it is 61 px, the column 48 px and the gap
+       12 px on a phone), so the title keeps its room and the row its height whatever the font (a wider system font than Apple's widened
+       the column and made a queued row 21 px higher) */
     .queued {
       display: block;
+      width: 0;
       color: var(--accent);
       font-size: 0.75rem;
       font-weight: 700;
