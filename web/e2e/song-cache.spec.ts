@@ -156,6 +156,9 @@ test('song cache: the second play is not downloaded, a replaced file is, and the
     await expect(mine).toContainText('Keep played songs on this device');
     await expect(mine).toContainText(/\d+ songs?, [\d.]+ [KM]B of up to 2 GB/);
     await mine.getByLabel('Keep played songs on this device').uncheck();
+    // the signed song URL expires on a whole second, so a load in the same second as the last download gets the same URL, and Chromium plays
+    // it from the bytes it still holds for that URL without any request (the v1.7.1 release run): wait for a URL of its own
+    await p.waitForTimeout(1_100);
     songRequests.length = 0;
     await p.goto('/player');
     await expect(stage(p).locator('header.song h1')).toHaveText(TITLE);

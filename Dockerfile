@@ -21,7 +21,7 @@ RUN set -eu; \
     curl -fsSL -o /GeneralUser-GS.sf2 "$url"; \
     echo "$want  /GeneralUser-GS.sf2" | sha256sum -c -
 
-FROM --platform=$BUILDPLATFORM golang:1.25-bookworm AS build
+FROM --platform=$BUILDPLATFORM golang:1.27-bookworm AS build
 ARG TARGETOS
 ARG TARGETARCH
 ARG VERSION=dev

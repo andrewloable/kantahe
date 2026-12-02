@@ -2,6 +2,8 @@ module github.com/andrewloable/kantahe/server
 
 go 1.25.0
 
+toolchain go1.27.4
+
 require (
 	connectrpc.com/connect v1.21.0
 	connectrpc.com/cors v0.1.0
