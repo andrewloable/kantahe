@@ -29,6 +29,8 @@ const ENDED_MAX_RETRY_MS = 5000;
 const CONNECTION_FAILURES = new Set([Code.Unknown, Code.Unavailable, Code.DeadlineExceeded, Code.Canceled]);
 /** How many songs after the current one are kept on the device ahead of time (kantahe-cnf.2). */
 const AHEAD_SONGS = 3;
+/** A report that puts the server's view of the vocals right is sent at most this often (two pages of one device would answer each other without end). */
+const VOCALS_FIX_MS = 1000;
 const SKIP_AFTER_ERROR_MS = 3000;
 /** After this many songs in a row that will not load, the player stops skipping them. */
 const MAX_AUTO_SKIPS = 3;
@@ -138,6 +140,10 @@ export class PlayerController implements OnDestroy {
   private readonly serverVocals = computed(() => this.mine()?.vocalsOn !== undefined);
   /** The amateur guide of this song was switched off (from any device). */
   private readonly guideCancelled = computed(() => this.state()?.now?.guideCancelled === true);
+  /** The song whose voice failed to load or play: the choice from the server does not start it again (it would fail again, with a message). */
+  private failedFor?: string;
+  private vocalsFixTimer?: ReturnType<typeof setTimeout>;
+  private lastVocalsFix = -Infinity;
   /** The last value of the vocals choice that was acted on. */
   private lastChoice = this.prefs.on();
 
@@ -210,6 +216,10 @@ export class PlayerController implements OnDestroy {
       untracked(() => {
         if (on !== undefined) this.prefs.on.set(on);
         if (pct !== undefined) this.prefs.pct.set(pct);
+        this.fixVocalsReport();
+        // the choice is on but the voice is silent (it stopped without the choice changing): asking for on changes nothing on the server, only
+        // a push comes, so the voice starts here. A voice that failed on this song is not tried again by every state.
+        if (on && !this.vocals && this.vocalsState() === 'off' && this.hasVocals() && this.loaded() && this.failedFor !== this.number) void this.startVocals();
       });
     });
     effect(() => {
@@ -282,6 +292,7 @@ export class PlayerController implements OnDestroy {
 
   ngOnDestroy(): void {
     clearInterval(this.introTick);
+    clearTimeout(this.vocalsFixTimer);
     document.removeEventListener('visibilitychange', this.onVisibility);
     for (const t of this.volumeTimers.values()) clearTimeout(t);
     this.endedPending = undefined; // no more reports of an end from a page that is gone
@@ -1060,10 +1071,12 @@ export class PlayerController implements OnDestroy {
 
   /** The voice could not be loaded or played: it is switched off, with a short message, and the song goes on. */
   private vocalsFailed(): void {
-    this.prefs.on.set(false);
+    this.failedFor = this.number;
     this.prefs.failures.update((n) => n + 1);
     this.stopVocals();
-    if (this.serverVocals()) void this.postVocals({ on: false }).catch(() => undefined); // the server's choice says off too
+    // the server's choice says off too, and its state sets it here (set here first, the state that still says on would start the voice again)
+    if (this.serverVocals()) void this.postVocals({ on: false }).catch(() => undefined);
+    else this.prefs.on.set(false);
     this.toast.show('The vocals could not be loaded. The song plays without them.', 'error');
   }
 
@@ -1106,8 +1119,30 @@ export class PlayerController implements OnDestroy {
   }
 
   private reportDevice(dropouts: number): void {
-    const vocalsState = { off: VocalsState.OFF, loading: VocalsState.LOADING, on: VocalsState.ON }[this.vocalsState()];
-    void this.session.reportDevice({ memoryMb: deviceMemoryMb(), dropouts, vocalsState }).catch(() => undefined);
+    void this.session.reportDevice({ memoryMb: deviceMemoryMb(), dropouts, vocalsState: this.reportedVocals() }).catch(() => undefined);
+  }
+
+  /**
+   * The server shows something else than what plays (the reports of one song change race, or one was lost): the remotes would show it and their
+   * press would ask for what the server already has, so nothing would change (kantahe-bll). Told again, at most once per VOCALS_FIX_MS; a state
+   * that comes sooner is looked at again when the time is up (kantahe-gms).
+   */
+  private fixVocalsReport(): void {
+    clearTimeout(this.vocalsFixTimer);
+    this.vocalsFixTimer = undefined;
+    const shown = this.mine()?.vocalsState;
+    if (!shown || shown === this.reportedVocals() || !this.isPlayer() || !this.deviceReported) return;
+    const wait = this.lastVocalsFix + VOCALS_FIX_MS - Date.now();
+    if (wait > 0) {
+      this.vocalsFixTimer = setTimeout(() => this.fixVocalsReport(), wait);
+      return;
+    }
+    this.lastVocalsFix = Date.now();
+    this.reportDevice(0);
+  }
+
+  private reportedVocals(): VocalsState {
+    return { off: VocalsState.OFF, loading: VocalsState.LOADING, on: VocalsState.ON }[this.vocalsState()];
   }
 
   private reportMic(available: boolean): void {

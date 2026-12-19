@@ -129,6 +129,52 @@ describe('PlayerController: the vocals choice from the server', () => {
     expect(seen).toEqual([VocalsState.OFF, VocalsState.LOADING, VocalsState.ON, VocalsState.OFF]);
   });
 
+  it('stale_report_is_corrected (regression, kantahe-bll): a state that shows another vocals state for this device is answered with what plays', async () => {
+    const { server, player, push } = await start(playing(true));
+    expect(player.vocalsState()).toBe('on');
+    const reports = () => server.calls.device.length;
+    // a push that agrees sends nothing more
+    let before = reports();
+    await push({ ...playing(true), devices: [device(ME, 'This browser', { isCaller: true, vocalsOn: true, vocalsPct: 60, vocalsState: VocalsState.ON })] });
+    expect(reports()).toBe(before);
+    // an "off" report that arrived last (reports race on a song change): the remote shows off while the voice plays
+    before = reports();
+    await push({ ...playing(true), devices: [device(ME, 'This browser', { isCaller: true, vocalsOn: true, vocalsPct: 60, vocalsState: VocalsState.OFF })] });
+    expect(server.calls.device.slice(before).map((r) => r.vocalsState)).toEqual([VocalsState.ON]);
+  });
+
+  it('report_ping_pong_is_bounded (regression, kantahe-gms): a state that keeps disagreeing (two pages of one device) is answered at most once a second', async () => {
+    const { server, push, flush } = await start(playing(true));
+    const stale = { ...playing(true), devices: [device(ME, 'This browser', { isCaller: true, vocalsOn: true, vocalsPct: 60, vocalsState: VocalsState.OFF })] };
+    const before = server.calls.device.length;
+    for (let i = 0; i < 5; i++) await push(stale); // the other page reports off after every report of this one
+    expect(server.calls.device.length - before).toBe(1);
+    await flush(1000); // the second is up: what the server shows is looked at again, once
+    expect(server.calls.device.length - before).toBe(2);
+    expect(server.calls.device.at(-1)?.vocalsState).toBe(VocalsState.ON);
+  });
+
+  it('silent_voice_restarts (regression, kantahe-bll): the choice is on but the voice stopped; the next state (a press anywhere pushes one) starts it', async () => {
+    const { fake, player, push } = await start(playing(true));
+    expect(player.vocalsState()).toBe('on');
+    (player as unknown as { stopVocals(): void }).stopVocals(); // the voice stopped without the choice changing
+    expect(player.vocalsState()).toBe('off');
+    await push(playing(true)); // the TV's button or a remote asked for on: the server has it already, only the push comes
+    expect(fake.created).toHaveLength(3);
+    expect(player.vocalsState()).toBe('on');
+  });
+
+  it('a voice that failed on this song is not tried again by every state', async () => {
+    const t = await start(playing(false));
+    t.fake.hooks.configure = (engine) => engine.load.mockRejectedValue(new Error('no'));
+    await t.push(playing(true));
+    await vi.advanceTimersByTimeAsync(50);
+    const made = t.fake.created.length;
+    await t.push(playing(true)); // the server still says on (its off was not heard yet)
+    await t.push(playing(true));
+    expect(t.fake.created).toHaveLength(made);
+  });
+
   it('nothing is reported while this device is not the player', async () => {
     const { server } = await start({ ...playing(false), player: 'tv' });
     expect(server.calls.device.filter((r) => r.vocalsState !== VocalsState.UNSPECIFIED)).toEqual([]);

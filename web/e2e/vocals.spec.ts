@@ -270,6 +270,61 @@ test('guide vocals: uploaded, played when another device asks, remembered for th
     expect(new Set(vocalsResponses.map((u) => u.split('/').pop())).size, 'two different songs had their vocals fetched').toBe(2);
   });
 
+  await test.step('the Queue page controls never get stuck (kantahe-bll): a late report of the player is put right, and every press shows, both ways, again and again', async () => {
+    await a.goto('/queue');
+    await a.getByRole('button', { name: /^Volume(,| and) tempo/ }).click(); // the controls are folded away (kantahe-du1.7)
+    const adjust = a.locator('app-adjust-controls');
+    const card = a.locator('app-now-playing');
+    await expect(adjust.getByRole('button', { name: 'Vocals: on' })).toBeVisible();
+    interface Full { status?: string; now?: { tempoPct?: number }; devices: (Dev & { mp3VolumePct?: number })[] }
+    const full = async () => (await call<{ state: Full }>('SessionService/GetState', {})).state;
+    const mine = async () => (await myDevice()) as Dev & { mp3VolumePct?: number };
+
+    // the race of a song change: the player's "off" report reaches the server after its "on" (the reports are separate calls); the server then shows
+    // off while the voice plays, and a press asked for what the server already had: nothing changed, the button stayed "Vocals: off"
+    await call('SessionService/ReportDevice', { vocalsState: 'VOCALS_STATE_OFF' });
+    await playerSays('VOCALS_STATE_ON');
+    await expect(adjust.getByRole('button', { name: 'Vocals: on' })).toBeVisible();
+
+    // every control, both ways, three times: the label moves at once and the server ends up with the same
+    for (let round = 0; round < 3; round++) {
+      await adjust.getByRole('button', { name: 'Vocals: on' }).click();
+      await expect(adjust.getByRole('button', { name: 'Vocals: off' })).toBeVisible();
+      await playerSays('VOCALS_STATE_OFF');
+      await adjust.getByRole('button', { name: 'Vocals: off' }).click();
+      await expect(adjust.getByRole('button', { name: 'Vocals: on' })).toBeVisible({ timeout: 20_000 });
+      await playerSays('VOCALS_STATE_ON');
+
+      await adjust.getByRole('button', { name: 'Vocals quieter' }).click();
+      await expect(adjust.getByText('Vocals volume 30%')).toBeVisible();
+      await expect.poll(async () => (await mine()).vocalsPct).toBe(30);
+      await adjust.getByRole('button', { name: 'Vocals louder' }).click();
+      await expect(adjust.getByText('Vocals volume 40%')).toBeVisible();
+      await expect.poll(async () => (await mine()).vocalsPct).toBe(40);
+
+      await adjust.getByRole('button', { name: 'Volume down' }).click();
+      await expect(adjust.getByText('MP3 volume 95%')).toBeVisible();
+      await expect.poll(async () => (await mine()).mp3VolumePct).toBe(95);
+      await adjust.getByRole('button', { name: 'Volume up' }).click();
+      await expect(adjust.getByText('MP3 volume 100%')).toBeVisible();
+      await expect.poll(async () => (await mine()).mp3VolumePct).toBe(100);
+
+      await adjust.getByRole('button', { name: 'Faster' }).click();
+      await expect(adjust.getByText('Tempo 105%')).toBeVisible();
+      await expect.poll(async () => (await full()).now?.tempoPct).toBe(105);
+      await adjust.getByRole('button', { name: 'Slower' }).click();
+      await expect(adjust.getByText('Tempo 100%')).toBeVisible();
+      await expect.poll(async () => (await full()).now?.tempoPct).toBe(100);
+
+      await card.getByRole('button', { name: 'Pause', exact: true }).click();
+      await expect(card.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
+      await expect.poll(async () => (await full()).status).toBe('PLAY_STATUS_PAUSED');
+      await card.getByRole('button', { name: 'Play', exact: true }).click();
+      await expect(card.getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
+      await expect.poll(async () => (await full()).status).toBe('PLAY_STATUS_PLAYING');
+    }
+  });
+
   await test.step('switching them off from the Queue page stops the voice, the choice is kept, and the song goes on', async () => {
     await a.goto('/queue');
     await a.getByRole('button', { name: /^Volume(,| and) tempo/ }).click(); // the controls are folded away (kantahe-du1.7)
