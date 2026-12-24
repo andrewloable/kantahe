@@ -9,7 +9,7 @@
 # working tree is never touched (no stash, reset or checkout); the worktree is removed on exit unless --keep.
 #
 # Jobs, in order: lint (actionlint and shellcheck, local only), buf, go, windows-compile (stands for the go-windows job, see
-# below), web, scripts-and-docs, flutter, e2e,
+# below), web, scripts-and-docs, licences, flutter, e2e,
 # release-build, deploy-files, flutter-android, flutter-ios, and with --docker (or --only docker) the docker job, which
 # builds both architectures and takes long. A job whose tool is missing is
 # reported as "skipped: <tool> not installed", never silently; --strict makes a skip a failure.
@@ -24,7 +24,7 @@ set -uo pipefail
 # CI_LOCAL_ACTIONLINT replaces the command that runs actionlint: the test of this script points it at a stub, because the
 # default downloads the pinned release (go run package@version asks the module proxy even when it is cached)
 ACTIONLINT=${CI_LOCAL_ACTIONLINT:-"go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12"}
-ALL_JOBS="lint buf go windows-compile web scripts-and-docs flutter e2e release-build deploy-files flutter-android flutter-ios docker"
+ALL_JOBS="lint buf go windows-compile web scripts-and-docs licences flutter e2e release-build deploy-files flutter-android flutter-ios docker"
 
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 ref=HEAD
@@ -124,7 +124,7 @@ need() {
   for t in "$@"; do have "$t" || { skip_job "$t not installed"; return 77; }; done
   return 0
 }
-# npm ci once per checkout: web, scripts-and-docs and e2e all start with it in CI (each on its own machine)
+# npm ci once per checkout: web, scripts-and-docs, licences and e2e all start with it in CI (each on its own machine)
 npm_ci() {
   [ -f "$logs/npm-ci.done" ] && { echo "   (npm ci already done in this checkout)"; return 0; }
   run web 'npm ci' && touch "$logs/npm-ci.done"
@@ -199,6 +199,14 @@ job_scripts_and_docs() {
   run . "python3 -m unittest discover -s scripts -p 'test_project_names.py'" || return 1
   run . 'scripts/sync-branding.sh --check' || return 1
   run . 'python3 scripts/check-links.py' || return 1
+}
+
+job_licences() {
+  need go node npm flutter python3 || return $?
+  npm_ci || return 1
+  run app 'flutter pub get' || return 1
+  run . 'scripts/licenses.sh' || return 1
+  run . "python3 -m unittest discover -s scripts -p 'test_licenses.py'" || return 1
 }
 
 job_e2e() {

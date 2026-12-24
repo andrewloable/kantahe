@@ -109,6 +109,32 @@ jobs:
       - run: scripts/sync-branding.sh --check
       - run: python3 scripts/check-links.py
 
+  licences:
+    # THIRD_PARTY_NOTICES.md is up to date and every licence is allowed. After a dependency change: scripts/licenses.sh --write
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      # the version of the other Flutter jobs: the notices list the packages of the Flutter SDK
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.1
+      - run: npm ci
+        working-directory: web
+      - run: flutter pub get
+        working-directory: app
+      - run: scripts/licenses.sh
+      - run: python3 -m unittest discover -s scripts -p 'test_licenses.py'
+
   e2e:
     # one run of the whole product: the real server with a synthetic library, the web app, a real browser
     runs-on: ubuntu-24.04

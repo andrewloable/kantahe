@@ -7,7 +7,8 @@ finds it before.
 
 1. **Commit everything that belongs to the release.** CI sees only the commit, not your working tree. A file that is
    untracked or uncommitted makes every local test pass and the tagged commit fail (this happened: a test used a helper that
-   existed only in the working tree).
+   existed only in the working tree). When a dependency changed (Go, npm, Flutter, or Flutter itself), run
+   `scripts/licenses.sh --write` and commit `THIRD_PARTY_NOTICES.md` too: the *licences* job fails when that file is out of date.
 2. **Run the same checks on that commit:** `scripts/ci-local.sh`. It checks out the commit in a separate git worktree
    (your working tree is not touched), runs the jobs of `ci.yml` with the same commands, and prints one line per job
    (passed, FAILED or skipped, and how long). A skipped job names the missing tool; `--strict` turns a skip into a failure.

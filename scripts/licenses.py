@@ -172,8 +172,8 @@ def pubspec_direct(yaml: str) -> list[str]:
     return out
 
 
-def run(cmd, cwd):
-    r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
+def run(cmd, cwd, **env):
+    r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, env={**os.environ, **env})
     if r.returncode != 0:
         raise SystemExit(f"licenses: {' '.join(cmd)} failed in {cwd}:\n{r.stderr.strip()}")
     return r.stdout
@@ -197,7 +197,10 @@ def entry(eco, name, version, direct, text="", declared=None, author="", repo=""
 
 
 def collect_go():
-    out = run(["go", "list", "-deps", "-f", "{{with .Module}}{{.Path}}\t{{.Version}}\t{{.Indirect}}\t{{.Dir}}{{end}}", "./..."], ROOT / "server")
+    # every platform of the release (scripts/build-release.sh), not the one of this machine: some modules are used on one system only,
+    # and the notices written on a Mac must also be right for the Linux runner that checks them
+    cmd = ["go", "list", "-deps", "-f", "{{with .Module}}{{.Path}}\t{{.Version}}\t{{.Indirect}}\t{{.Dir}}{{end}}", "./..."]
+    out = "".join(run(cmd, ROOT / "server", GOOS=goos, GOARCH=goarch, CGO_ENABLED="0") for goos in ("linux", "darwin", "windows") for goarch in ("amd64", "arm64"))
     seen = {}
     for line in out.splitlines():
         parts = line.split("\t")

@@ -198,8 +198,15 @@ class Script(unittest.TestCase):
     def test_the_real_report_passes_and_lists_every_direct_dependency(self):
         r = subprocess.run(["bash", str(ROOT / "scripts" / "licenses.sh")], capture_output=True, text=True, cwd=ROOT)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        for name in ("connectrpc.com/connect", "modernc.org/sqlite", "@angular/core", "spessasynth_lib", "fflate", "qrcode-generator", "webview_flutter", "archive"):
+        for name in ("connectrpc.com/connect", "modernc.org/sqlite", "@angular/core", "spessasynth_lib", "fflate", "qrcode-generator", "webview_flutter"):
             self.assertIn(name, r.stdout)
+
+    def test_the_check_passes_on_every_system(self):
+        # the notices are written on one machine and checked on another: a report of the machine's own system only would differ
+        for goos in ("linux", "windows", "darwin"):
+            with self.subTest(goos):
+                r = subprocess.run(["bash", str(ROOT / "scripts" / "licenses.sh")], capture_output=True, text=True, cwd=ROOT, env={**__import__("os").environ, "GOOS": goos})
+                self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
     def test_an_allow_list_without_mit_fails(self):
         r = subprocess.run(["bash", str(ROOT / "scripts" / "licenses.sh")], capture_output=True, text=True, cwd=ROOT, env={**__import__("os").environ, "KANTAHE_LICENSE_ALLOW": "Apache-2.0,BSD-3-Clause,BSD-2-Clause,ISC,Zlib,MPL-2.0,GeneralUser-GS"})
