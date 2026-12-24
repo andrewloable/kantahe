@@ -37,6 +37,33 @@ scripts/flutter-integration.sh <simulator id> --host 127.0.0.1        # iOS simu
 scripts/flutter-integration.sh <tv emulator or box> --test tv_flow_test.dart   # Android TV: code sign-in and the remote
 ```
 
+## Android: HCPP stays off
+
+`AndroidManifest.xml` sets `io.flutter.embedding.android.EnableHcpp` to `false`. Do not remove that entry, and do not build with
+`--enable-hcpp`, which overrides it.
+
+**What happened (1.7.3, kantahe-7f6).** The app aborted 10 to 130 seconds after it opened on an Android 10 TV box, with
+`ASurfaceControl not found` in `adb logcat -b crash -d`. HCPP is a way for Flutter to show a WebView that needs Android 14. When the
+manifest says nothing, the Flutter tool decides: off on the stable channel, but **on for every other checkout**, and a clone that is not
+on a channel branch counts as one (`flutter --version` says `[user-branch]`). The setting also changes how the whole app is drawn from
+Android 10 up, and that is what aborts on Android 10. So the same source gave a good APK on one machine and a crashing one on another.
+
+**What guards it.** The manifest entry wins over the tool's default, and `test/android_manifest_test.dart` fails when it is gone.
+
+**Before an APK goes to a TV box**, above all after Flutter was upgraded or cloned again:
+
+```sh
+flutter build apk --release
+aapt2 dump xmltree --file AndroidManifest.xml build/app/outputs/flutter-apk/app-release.apk | grep -A1 EnableHcpp   # value=false
+adb -s <box> install -r build/app/outputs/flutter-apk/app-release.apk
+# open the app on the box, then:
+adb -s <box> shell dumpsys SurfaceFlinger --list | grep ImpellerSurface    # must print nothing
+adb -s <box> logcat -b crash -d | grep -A20 party.kantahe                  # after five minutes of songs: nothing new
+```
+
+(`aapt2` is in the `build-tools` folder of the Android SDK.) That the app opens is not enough: the crash came up to two minutes later. Trust
+`adb shell getprop ro.build.version.sdk` (29 is Android 10), not the Android version a cheap box shows: this one says 14.
+
 ## Release signing (Android)
 
 A release build is signed with the key named in `android/key.properties` (`storeFile`, `storePassword`,

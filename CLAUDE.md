@@ -98,6 +98,9 @@ headless Chrome and ImageMagick only resizes and builds `favicon.ico`.
   `KANTAHE_TEST_LIBRARY` and skip when it is unset.
 * Build order chosen by the owner: Go server → Angular web app → packaging → Flutter Android/iOS →
   Android TV → Samsung/LG TV packages.
+* **Android: keep `EnableHcpp` set to `false` in `AndroidManifest.xml`.** Without it a Flutter that is not on the stable channel turns HCPP on
+  and the app aborts on Android 10 TV boxes. Before an APK goes to a box, and after every Flutter upgrade, do the checks in
+  [app/README.md](app/README.md) ("Android: HCPP stays off"); that the app opens is not enough, the crash came up to two minutes later.
 * Song formats, lyric timing, the lyrics view and the score rules are specified in PLAN.md section 3;
   implement from that spec.
 

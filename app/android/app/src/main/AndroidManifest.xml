@@ -53,6 +53,11 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- Off by name: a Flutter that is not on the stable channel turns it on, and with it a way of drawing that aborts on
+             Android 10 ("ASurfaceControl not found", kantahe-7f6). -->
+        <meta-data
+            android:name="io.flutter.embedding.android.EnableHcpp"
+            android:value="false" />
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and
