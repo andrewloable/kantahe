@@ -52,7 +52,7 @@ Direct dependencies are marked with *.
 - spessasynth_lib* 4.4.2: Apache-2.0
 - stb-vorbis 0.0.6: Apache-2.0
 - tslib* 2.9.1: 0BSD (Copyright (c) Microsoft Corporation.)
-- zod 4.6.6: MIT (Copyright (c) 2025 Colin McDonnell)
+- zod 4.6.7: MIT (Copyright (c) 2025 Colin McDonnell)
 
 ## Mobile and TV app (Dart packages)
 
@@ -71,6 +71,7 @@ Direct dependencies are marked with *.
 - connectrpc* 2.0.1: Apache-2.0
 - crypto 3.0.8: BSD-3-Clause (Copyright 2015, the Dart project authors.)
 - cupertino_icons* 1.0.9: MIT (Copyright (c) 2016 Vladimir Kharlampidi)
+- cupertino_ui 1.1.7: BSD-3-Clause (Copyright 2013 The Flutter Authors)
 - dbus 0.8.0: MPL-2.0
 - device_info_plus* 13.3.0: BSD-3-Clause (Copyright 2017 The Chromium Authors. All rights reserved.)
 - device_info_plus_platform_interface 8.1.0: BSD-3-Clause (Copyright 2017 The Chromium Authors. All rights reserved.)
@@ -79,6 +80,7 @@ Direct dependencies are marked with *.
 - file 7.0.1: BSD-3-Clause (Copyright 2017, the Dart project authors. All rights reserved.)
 - fixnum* 1.1.1: BSD-3-Clause (Copyright 2014, the Dart project authors.)
 - flutter* 0.0.0: BSD-3-Clause (Copyright 2014 The Flutter Authors. All rights reserved.)
+- flutter_localizations 0.0.0: BSD-3-Clause (Copyright 2014 The Flutter Authors. All rights reserved.)
 - flutter_secure_storage* 11.2.0: BSD-3-Clause (Copyright 2017 German Saprykin)
 - flutter_secure_storage_darwin 0.4.3: BSD-3-Clause (Copyright 2025 Julian Steenbakker)
 - flutter_secure_storage_linux 3.0.3: BSD-3-Clause (Copyright 2017 German Saprykin)
@@ -90,11 +92,14 @@ Direct dependencies are marked with *.
 - http 1.6.0: BSD-3-Clause (Copyright 2014, the Dart project authors.)
 - http2 2.3.1: BSD-3-Clause (Copyright 2015, the Dart project authors.)
 - http_parser 4.1.2: BSD-3-Clause (Copyright 2014, the Dart project authors.)
+- intl 0.20.3: BSD-3-Clause (Copyright 2013, the Dart project authors.)
 - jni 1.1.1: BSD-3-Clause (Copyright 2022, the Dart project authors.)
 - jni_flutter 1.0.4+1: BSD-3-Clause (Copyright 2026, the Dart project authors.)
 - jni_util 1.0.0: BSD-3-Clause (Copyright 2026, the Dart project authors.)
+- listen 1.0.1: BSD-3-Clause (Copyright 2013 The Flutter Authors)
 - logging 1.3.0: BSD-3-Clause (Copyright 2013, the Dart project authors.)
 - material_color_utilities 0.13.0: Apache-2.0
+- material_ui* 1.11.1: BSD-3-Clause (Copyright 2013 The Flutter Authors)
 - meta 1.19.0: BSD-3-Clause (Copyright 2016, the Dart project authors.)
 - objective_c 9.5.0: BSD-3-Clause (Copyright 2024, the Dart project authors.)
 - package_config 3.0.0: BSD-3-Clause (Copyright 2019, the Dart project authors.)
@@ -1816,7 +1821,7 @@ Apache License
    limitations under the License.
 ~~~~
 
-### BSD-3-Clause: args 2.7.0, logging 1.3.0, protobuf 6.1.0
+### BSD-3-Clause: args 2.7.0, intl 0.20.3, logging 1.3.0, protobuf 6.1.0
 
 ~~~~
 Copyright 2013, the Dart project authors. 
@@ -1942,6 +1947,36 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+~~~~
+
+### BSD-3-Clause: cupertino_ui 1.1.7, listen 1.0.1, material_ui 1.11.1, path_provider 2.1.6, path_provider_android 2.3.1, path_provider_foundation 2.6.0, path_provider_linux 2.2.2, path_provider_platform_interface 2.1.3, shared_preferences 2.5.6, shared_preferences_android 2.5.4, shared_preferences_foundation 2.5.7, shared_preferences_platform_interface 2.4.2, vector_math 2.4.3, webview_flutter 4.14.1, webview_flutter_android 4.14.1, webview_flutter_platform_interface 2.15.1, webview_flutter_wkwebview 3.27.2
+
+~~~~
+Copyright 2013 The Flutter Authors
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+    * Redistributions of source code must retain the above copyright
+      notice, this list of conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above
+      copyright notice, this list of conditions and the following
+      disclaimer in the documentation and/or other materials provided
+      with the distribution.
+    * Neither the name of Google Inc. nor the names of its
+      contributors may be used to endorse or promote products derived
+      from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ~~~~
 
 ### BSD-3-Clause: device_info_plus 13.3.0, device_info_plus_platform_interface 8.1.0, package_info_plus 10.2.2, package_info_plus_platform_interface 4.1.0
@@ -2072,7 +2107,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ~~~~
 
-### BSD-3-Clause: flutter 0.0.0, flutter_web_plugins 0.0.0, sky_engine 0.0.0
+### BSD-3-Clause: flutter 0.0.0, flutter_localizations 0.0.0, flutter_web_plugins 0.0.0, sky_engine 0.0.0
 
 ~~~~
 Copyright 2014 The Flutter Authors. All rights reserved.
@@ -2586,36 +2621,6 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-~~~~
-
-### BSD-3-Clause: path_provider 2.1.6, path_provider_android 2.3.1, path_provider_foundation 2.6.0, path_provider_linux 2.2.2, path_provider_platform_interface 2.1.3, shared_preferences 2.5.6, shared_preferences_android 2.5.4, shared_preferences_foundation 2.5.7, shared_preferences_platform_interface 2.4.2, vector_math 2.4.3, webview_flutter 4.14.1, webview_flutter_android 4.14.1, webview_flutter_platform_interface 2.15.1, webview_flutter_wkwebview 3.27.2
-
-~~~~
-Copyright 2013 The Flutter Authors
-
-Redistribution and use in source and binary forms, with or without modification,
-are permitted provided that the following conditions are met:
-
-    * Redistributions of source code must retain the above copyright
-      notice, this list of conditions and the following disclaimer.
-    * Redistributions in binary form must reproduce the above
-      copyright notice, this list of conditions and the following
-      disclaimer in the documentation and/or other materials provided
-      with the distribution.
-    * Neither the name of Google Inc. nor the names of its
-      contributors may be used to endorse or promote products derived
-      from this software without specific prior written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
-ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
-WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
-DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
-ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
-(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
-ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
-(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
-SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ~~~~
 
 ### BSD-3-Clause: path_provider_windows 2.3.0, plugin_platform_interface 2.1.8, shared_preferences_linux 2.4.1, shared_preferences_web 2.4.3, shared_preferences_windows 2.4.1, xdg_directories 1.1.0
@@ -3261,7 +3266,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### MIT: zod 4.6.6
+### MIT: zod 4.6.7
 
 ~~~~
 MIT License
